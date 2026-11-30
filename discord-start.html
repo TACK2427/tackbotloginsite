@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free WiFi</title>
+</head>
+<body style="font-family:-apple-system,'Hiragino Sans',sans-serif;margin:0;padding:48px 20px;text-align:center;color:#202124">
+<p id="m" style="font-size:16px">Discordへ移動します…</p>
+<script>
+var q = new URLSearchParams(location.search);
+var gw = q.get('gw');
+var cid = q.get('cid') || '1271101266680086591';
+if (!gw) {
+    document.getElementById('m').textContent = 'ゲートウェイ情報がありません';
+} else {
+    // The callback is this page's sibling, wherever this file is
+    // served from — so moving the relay to another host needs no
+    // edits here, only a new Discord redirect registration.
+    var callback = location.origin + location.pathname.replace(/discord-start\.html$/, 'discord-callback.html');
+    var url = 'https://discord.com/oauth2/authorize?client_id=' + encodeURIComponent(cid)
+        + '&redirect_uri=' + encodeURIComponent(callback)
+        + '&response_type=token&scope=identify'
+        + '&state=' + encodeURIComponent(gw);
+    document.getElementById('m').innerHTML =
+        '<a href="' + url + '" style="display:inline-block;background:#202124;color:#fff;'
+        + 'text-decoration:none;font-size:18px;padding:14px 36px;border-radius:8px">Discordでログイン</a>';
+    location.replace(url);
+}
+</script>
+</body>
+</html>

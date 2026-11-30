@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free WiFi</title>
+</head>
+<body style="font-family:-apple-system,'Hiragino Sans',sans-serif;margin:0;padding:48px 20px;text-align:center;color:#202124">
+<p id="m" style="font-size:16px">接続を完了しています…</p>
+<script>
+var h = new URLSearchParams(location.hash.substring(1));
+var token = h.get('access_token');
+var gw = h.get('state');
+if (token && gw) {
+    // Back to the hotspot device with the token fragment intact;
+    // its own callback page takes over from here.
+    location.replace('http://' + gw + ':8080/auth/discord/callback' + location.hash);
+} else {
+    document.getElementById('m').textContent = 'ログインに失敗しました';
+}
+</script>
+</body>
+</html>
