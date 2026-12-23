@@ -146,7 +146,7 @@
             <div id="banana-step-return" class="hidden flex-col items-center justify-center py-6 text-center">
                 <div class="pop inline-flex items-center justify-center w-16 h-16 rounded-full bg-yellow-400/15 border border-yellow-300/30 mb-4 text-3xl">🍌</div>
                 <p class="font-bold text-lg mb-1" id="banana-return-label">ログインしました。購入窓口に戻ります…</p>
-                <p class="text-xs text-slate-400 leading-relaxed">移動しない場合は <a class="text-yellow-300 underline" href="https://banana-republic.pages.dev/pages/commerce/banana-purchase.html">こちら</a> を押してください</p>
+                <p class="text-xs text-slate-400 leading-relaxed">移動しない場合は <a id="banana-return-link" class="text-yellow-300 underline" href="https://banana-republic.pages.dev/pages/commerce/banana-purchase.html">こちら</a> を押してください</p>
             </div>
 
             <button onclick="exitBanana()" class="w-full text-xs text-slate-500 hover:text-slate-300 mt-4">通常のアカウント連携はこちら</button>
@@ -207,6 +207,14 @@
         const storeSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
         const storeDel = (k) => { try { localStorage.removeItem(k); } catch (e) { } };
         const bananaRequested = () => new URLSearchParams(window.location.search).has('banana-in-discord') || storeGet('bananaMode') === '1';
+        // ログイン後の戻り先（banana-return パラメータ）。バナナ共和国内の許可ページだけ受け付ける
+        const BANANA_RETURN_PATHS = ['/pages/commerce/banana-purchase.html', '/store/buy', '/store/buy.html', '/pages/bank/loan-inquiry.html'];
+        const validBananaReturn = (v) => {
+            if (!v || typeof v !== 'string' || v.includes('\\')) return null;
+            const path = v.split('?')[0].split('#')[0];
+            return BANANA_RETURN_PATHS.includes(path) ? v : null;
+        };
+        const bananaReturnPath = () => validBananaReturn(storeGet('bananaReturn')) || '/pages/commerce/banana-purchase.html';
         const statusMsg = document.getElementById('status-message');
 
         function setStepper(stage) {
@@ -270,6 +278,10 @@
 
             if (params.has('banana-in-discord')) {
                 storeSet('bananaMode', '1');
+            }
+            if (params.has('banana-return')) {
+                const ret = validBananaReturn(params.get('banana-return'));
+                if (ret) storeSet('bananaReturn', ret); else storeDel('bananaReturn');
             }
 
             if (hash === 'admin') {
@@ -543,6 +555,7 @@
 
         function exitBanana() {
             storeDel('bananaMode');
+            storeDel('bananaReturn');
             window.location.href = window.location.pathname;
         }
 
@@ -558,10 +571,14 @@
                 const result = await response.json().catch(() => ({}));
                 if (!response.ok || !result.success) throw new Error('ログインの記録に失敗しました');
                 document.getElementById('banana-status').classList.add('hidden');
-                document.getElementById('banana-return-label').textContent = `${result.username || 'Discord'} でログインしました。購入窓口に戻ります…`;
+                document.getElementById('banana-return-label').textContent = `${result.username || 'Discord'} でログインしました。購入画面に戻ります…`;
+                const returnUrl = 'https://banana-republic.pages.dev' + bananaReturnPath() + '#discord_token=' + encodeURIComponent(discordToken);
+                storeDel('bananaReturn');
+                const returnLink = document.getElementById('banana-return-link');
+                if (returnLink) returnLink.href = returnUrl;
                 showBananaView('return');
                 setTimeout(() => {
-                    window.location.href = 'https://banana-republic.pages.dev/pages/commerce/banana-purchase.html#discord_token=' + encodeURIComponent(discordToken);
+                    window.location.href = returnUrl;
                 }, 1200);
             } catch (error) {
                 bananaMessage('ログインに失敗しました: ' + error.message + ' もう一度お試しください。', true);

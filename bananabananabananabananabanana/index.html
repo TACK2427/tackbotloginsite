@@ -3,7 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <title>バナナ共和国 購入窓口へ移動中…</title>
-<script>location.replace('/?banana-in-discord');</script>
+<script>
+var ret = new URLSearchParams(location.search).get('banana-return');
+var dest = '/?banana-in-discord' + (ret ? '&banana-return=' + encodeURIComponent(ret) : '');
+location.replace(dest);
+</script>
 </head>
 <body>
 <p>バナナ共和国 公式購入窓口へ移動しています… <a href="/?banana-in-discord">進まない場合はこちら</a></p>
